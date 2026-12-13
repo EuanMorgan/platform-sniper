@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+  --color-ink: #f6f1e4;
+  --color-bg: #14120b;
+  --color-panel: #221e16;
+  --color-panel-2: #2b261c;
+  --color-line: #3d3629;
+  --color-muted: #a89f8d;
+  --color-signal: #ff4d1c;
+  --color-lime: #e2ff4d;
+  --color-amber: #ffb020;
+  --color-ice: #9fd4ff;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #14120b;
+  color: #f6f1e4;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #e2ff4d;
+  outline-offset: 2px;
+}
+
+.flash-in {
+  animation: flash-in 160ms ease-out;
+}
+
+@keyframes flash-in {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.coach-scroll {
+  scrollbar-width: none;
+}
+
+.coach-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-in {
+    animation: none;
+  }
+}

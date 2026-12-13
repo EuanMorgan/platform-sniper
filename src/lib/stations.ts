@@ -1,0 +1,175 @@
+export interface Station {
+  crs: string;
+  name: string;
+  short: string;
+}
+
+export const QUICK_PICKS = ["KGX", "EUS", "PAD", "STP", "WAT", "BHM", "MAN", "LDS", "EDB"] as const;
+
+/** London termini: a departing train's rear is usually at the concourse / buffer stops. */
+export const LONDON_TERMINI = new Set([
+  "KGX",
+  "EUS",
+  "PAD",
+  "STP",
+  "WAT",
+  "LST",
+  "CHX",
+  "VIC",
+  "FST",
+  "MYB",
+  "CST",
+]);
+
+const RAW: Array<[string, string, string]> = [
+  ["ABD", "Aberdeen", "Aberdeen"],
+  ["AFK", "Ashford International", "Ashford"],
+  ["ALM", "Alnmouth", "Alnmouth"],
+  ["AVM", "Aviemore", "Aviemore"],
+  ["AYR", "Ayr", "Ayr"],
+  ["BDI", "Bradford Interchange", "Bradford"],
+  ["BDM", "Bedford", "Bedford"],
+  ["BFR", "London Blackfriars", "Blackfriars"],
+  ["BHM", "Birmingham New Street", "New Street"],
+  ["BHI", "Birmingham International", "Birmingham Int"],
+  ["BKG", "Barking", "Barking"],
+  ["BMO", "Birmingham Moor Street", "Moor Street"],
+  ["BMH", "Bournemouth", "Bournemouth"],
+  ["BNG", "Bangor (Gwynedd)", "Bangor"],
+  ["BON", "Bolton", "Bolton"],
+  ["BPN", "Blackpool North", "Blackpool"],
+  ["BPW", "Bristol Parkway", "Parkway"],
+  ["BRI", "Bristol Temple Meads", "Temple Meads"],
+  ["BSK", "Basingstoke", "Basingstoke"],
+  ["BTN", "Brighton", "Brighton"],
+  ["BTH", "Bath Spa", "Bath"],
+  ["BWK", "Berwick-upon-Tweed", "Berwick"],
+  ["CAR", "Carlisle", "Carlisle"],
+  ["CBG", "Cambridge", "Cambridge"],
+  ["CDF", "Cardiff Central", "Cardiff"],
+  ["CHM", "Chelmsford", "Chelmsford"],
+  ["CHX", "London Charing Cross", "Charing Cross"],
+  ["CLJ", "Clapham Junction", "Clapham Jct"],
+  ["CNM", "Cheltenham Spa", "Cheltenham"],
+  ["COL", "Colchester", "Colchester"],
+  ["COV", "Coventry", "Coventry"],
+  ["CRE", "Crewe", "Crewe"],
+  ["CST", "London Cannon Street", "Cannon Street"],
+  ["CTK", "City Thameslink", "Thameslink"],
+  ["CTR", "Chester", "Chester"],
+  ["DAR", "Darlington", "Darlington"],
+  ["DBY", "Derby", "Derby"],
+  ["DEE", "Dundee", "Dundee"],
+  ["DHM", "Durham", "Durham"],
+  ["DID", "Didcot Parkway", "Didcot"],
+  ["DON", "Doncaster", "Doncaster"],
+  ["DVP", "Dover Priory", "Dover"],
+  ["ECR", "East Croydon", "East Croydon"],
+  ["EDB", "Edinburgh", "Edinburgh"],
+  ["ELY", "Ely", "Ely"],
+  ["EPH", "Elephant & Castle", "Elephant"],
+  ["EUS", "London Euston", "Euston"],
+  ["EXD", "Exeter St Davids", "Exeter"],
+  ["FST", "London Fenchurch Street", "Fenchurch St"],
+  ["FTW", "Fort William", "Fort William"],
+  ["GCR", "Gloucester", "Gloucester"],
+  ["GLC", "Glasgow Central", "Glasgow Cen"],
+  ["GLD", "Guildford", "Guildford"],
+  ["GLQ", "Glasgow Queen Street", "Queen Street"],
+  ["GRA", "Grantham", "Grantham"],
+  ["GTW", "Gatwick Airport", "Gatwick"],
+  ["HFX", "Halifax", "Halifax"],
+  ["HGS", "Hastings", "Hastings"],
+  ["HGT", "Harrogate", "Harrogate"],
+  ["HHD", "Holyhead", "Holyhead"],
+  ["HUD", "Huddersfield", "Huddersfield"],
+  ["HUL", "Hull", "Hull"],
+  ["HYM", "Haymarket", "Haymarket"],
+  ["INV", "Inverness", "Inverness"],
+  ["IPS", "Ipswich", "Ipswich"],
+  ["KGX", "London Kings Cross", "King's Cross"],
+  ["KYL", "Kyle of Lochalsh", "Kyle"],
+  ["LAN", "Lancaster", "Lancaster"],
+  ["LBG", "London Bridge", "London Bridge"],
+  ["LCN", "Lincoln Central", "Lincoln"],
+  ["LDS", "Leeds", "Leeds"],
+  ["LEI", "Leicester", "Leicester"],
+  ["LEW", "Lewisham", "Lewisham"],
+  ["LIV", "Liverpool Lime Street", "Lime Street"],
+  ["LST", "London Liverpool Street", "Liverpool St"],
+  ["LUT", "Luton", "Luton"],
+  ["MAN", "Manchester Piccadilly", "Piccadilly"],
+  ["MBR", "Middlesbrough", "Middlesbrough"],
+  ["MCO", "Manchester Oxford Road", "Oxford Road"],
+  ["MCV", "Manchester Victoria", "Victoria"],
+  ["MKC", "Milton Keynes Central", "Milton Keynes"],
+  ["MPT", "Morpeth", "Morpeth"],
+  ["MYB", "London Marylebone", "Marylebone"],
+  ["NCL", "Newcastle", "Newcastle"],
+  ["NMP", "Northampton", "Northampton"],
+  ["NNG", "Newark North Gate", "Newark"],
+  ["NOT", "Nottingham", "Nottingham"],
+  ["NRW", "Norwich", "Norwich"],
+  ["NTA", "Newton Abbot", "Newton Abbot"],
+  ["NWP", "Newport (South Wales)", "Newport"],
+  ["OXF", "Oxford", "Oxford"],
+  ["OXN", "Oxenholme Lake District", "Oxenholme"],
+  ["PAD", "London Paddington", "Paddington"],
+  ["PBO", "Peterborough", "Peterborough"],
+  ["PLY", "Plymouth", "Plymouth"],
+  ["PMH", "Portsmouth Harbour", "Portsmouth"],
+  ["PNZ", "Penzance", "Penzance"],
+  ["PRE", "Preston", "Preston"],
+  ["PTH", "Perth", "Perth"],
+  ["RDG", "Reading", "Reading"],
+  ["RUG", "Rugby", "Rugby"],
+  ["SAL", "Salisbury", "Salisbury"],
+  ["SCA", "Scarborough", "Scarborough"],
+  ["SHF", "Sheffield", "Sheffield"],
+  ["SHR", "Shrewsbury", "Shrewsbury"],
+  ["SKI", "Skipton", "Skipton"],
+  ["SOU", "Southampton Central", "Southampton"],
+  ["SOT", "Stoke-on-Trent", "Stoke"],
+  ["SPT", "Stockport", "Stockport"],
+  ["SRA", "Stratford (London)", "Stratford"],
+  ["STA", "Stafford", "Stafford"],
+  ["STG", "Stirling", "Stirling"],
+  ["STP", "London St Pancras International", "Pancras"],
+  ["SVG", "Stevenage", "Stevenage"],
+  ["SWA", "Swansea", "Swansea"],
+  ["SWI", "Swindon", "Swindon"],
+  ["VIC", "London Victoria", "Victoria"],
+  ["VXH", "Vauxhall", "Vauxhall"],
+  ["WAT", "London Waterloo", "Waterloo"],
+  ["WBQ", "Warrington Bank Quay", "Warrington"],
+  ["WFJ", "Watford Junction", "Watford"],
+  ["WGN", "Wigan North Western", "Wigan"],
+  ["WKF", "Wakefield Westgate", "Wakefield"],
+  ["WOK", "Woking", "Woking"],
+  ["WOS", "Worcester Shrub Hill", "Worcester"],
+  ["WVH", "Wolverhampton", "Wolverhampton"],
+  ["YRK", "York", "York"],
+  ["ZFD", "Farringdon", "Farringdon"],
+];
+
+export const STATIONS: Station[] = RAW.map(([crs, name, short]) => ({ crs, name, short })).sort((a, b) =>
+  a.name.localeCompare(b.name, "en-GB"),
+);
+
+const BY_CRS = new Map(STATIONS.map((station) => [station.crs, station]));
+
+export function stationByCrs(crs: string): Station | undefined {
+  return BY_CRS.get(crs.trim().toUpperCase());
+}
+
+export function searchStations(query: string): Station[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return STATIONS;
+  return STATIONS.filter(
+    (station) => station.crs.toLowerCase().includes(needle) || station.name.toLowerCase().includes(needle),
+  ).slice(0, 40);
+}
+
+export function quickPickStations(): Station[] {
+  return QUICK_PICKS.map((crs) => BY_CRS.get(crs)).filter((station): station is Station => Boolean(station));
+}

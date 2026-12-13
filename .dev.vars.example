@@ -1,0 +1,26 @@
+# Copy to .dev.vars (gitignored). Empty keys keep the app in mock / demo mode.
+# Set MOCK_MODE=false only after RDM_PUBLIC_API_KEY is set.
+
+MOCK_MODE=true
+
+# Rail Data Marketplace consumer keys. Sent only as the x-apikey header, server-side.
+RDM_PUBLIC_API_KEY=
+RDM_STAFF_API_KEY=
+
+# Optional overrides if your RDM subscription slug differs from the defaults in worker/rdm.ts.
+# PUBLIC_BOARD_URL=https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120/GetDepartureBoard
+# PUBLIC_DETAILS_URL=https://api1.raildata.org.uk/1010-service-details1_2/LDBWS/api/20220120/GetServiceDetails
+# STAFF_BOARD_URL=https://api1.raildata.org.uk/1010-live-departure-board---staff-version1_0/LDBSVWS/api/20220120/GetDepartureBoardByCRS
+# STAFF_DETAILS_URL=https://api1.raildata.org.uk/1010-query-services-and-service-details1_0/LDBSVWS/api/20220120/GetServiceDetailsByRID
+
+# Pushover (https://pushover.net). Priority 1 is high. Set 2 for emergency (repeats until ack).
+PUSHOVER_APP_TOKEN=
+PUSHOVER_USER_KEY=
+PUSHOVER_PRIORITY=1
+
+# Web Push. Generate with: npx --yes web-push generate-vapid-keys
+# Public key is the 65-byte uncompressed P-256 point, base64url.
+# Private key is the 32-byte scalar, base64url.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:you@example.com

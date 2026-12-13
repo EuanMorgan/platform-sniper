@@ -1,0 +1,22 @@
+# Platform Sniper — Cloudflare Worker + static PWA.
+# MOCK_MODE defaults to true so a deploy without RDM keys still runs the demo.
+# Set it to "false" once RDM_PUBLIC_API_KEY is stored with `wrangler secret put`.
+
+name = "platform-sniper"
+main = "worker/index.ts"
+compatibility_date = "2026-01-15"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+MOCK_MODE = "true"
+
+# Optional: persist Web Push subscriptions across isolates.
+# [[kv_namespaces]]
+# binding = "PUSH_KV"
+# id = "replace-with-kv-namespace-id"
